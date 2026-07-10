@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurante | Sistema de pedidos</title>
+
+    <style>
+        :root {
+            --fondo: #f4f6f8;
+            --panel: #ffffff;
+            --texto: #1f2937;
+            --suave: #6b7280;
+            --borde: #e5e7eb;
+            --principal: #9a3412;
+            --principal-oscuro: #7c2d12;
+            --exito: #166534;
+            --exito-fondo: #dcfce7;
+            --error: #991b1b;
+            --error-fondo: #fee2e2;
+            --advertencia: #92400e;
+            --advertencia-fondo: #fef3c7;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--fondo);
+            color: var(--texto);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .contenedor {
+            width: min(1180px, 92%);
+            margin: 0 auto;
+        }
+
+        .cabecera {
+            background: linear-gradient(135deg, #7c2d12, #c2410c);
+            color: white;
+            padding: 34px 0;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        .cabecera h1 {
+            margin: 0 0 8px;
+            font-size: clamp(28px, 4vw, 42px);
+        }
+
+        .cabecera p {
+            margin: 0;
+            max-width: 700px;
+            line-height: 1.6;
+            opacity: 0.94;
+        }
+
+        main {
+            padding: 28px 0 50px;
+        }
+
+        .mensaje {
+            margin-bottom: 18px;
+            padding: 14px 16px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+        .mensaje.ok {
+            color: var(--exito);
+            background: var(--exito-fondo);
+        }
+
+        .mensaje.error {
+            color: var(--error);
+            background: var(--error-fondo);
+        }
+
+        .resumen {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .tarjeta-resumen,
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--borde);
+            border-radius: 14px;
+            box-shadow: 0 8px 22px rgba(31, 41, 55, 0.06);
+        }
+
+        .tarjeta-resumen {
+            padding: 18px;
+        }
+
+        .tarjeta-resumen span {
+            display: block;
+            color: var(--suave);
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .tarjeta-resumen strong {
+            font-size: 28px;
+            color: var(--principal);
+        }
+
+        .formularios {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .panel {
+            padding: 20px;
+        }
+
+        .panel h2 {
+            margin: 0 0 6px;
+            font-size: 21px;
+        }
+
+        .panel .descripcion {
+            margin: 0 0 18px;
+            color: var(--suave);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        label {
+            display: block;
+            margin: 12px 0 6px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        input,
+        select,
+        button {
+            width: 100%;
+            min-height: 42px;
+            border-radius: 8px;
+            font: inherit;
+        }
+
+        input,
+        select {
+            border: 1px solid #cbd5e1;
+            background: white;
+            padding: 9px 11px;
+            color: var(--texto);
+        }
+
+        input:focus,
+        select:focus {
+            outline: 3px solid rgba(194, 65, 12, 0.16);
+            border-color: var(--principal);
+        }
+
+        button {
+            margin-top: 16px;
+            border: none;
+            background: var(--principal);
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 10px 14px;
+        }
+
+        button:hover {
+            background: var(--principal-oscuro);
+        }
+
+        .seccion-tabla {
+            margin-top: 20px;
+        }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+            border: 1px solid var(--borde);
+            border-radius: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 720px;
+        }
+
+        th,
+        td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--borde);
+            vertical-align: middle;
+        }
+
+        th {
+            background: #fff7ed;
+            color: #7c2d12;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        tbody tr:hover {
+            background: #fafafa;
+        }
+
+        .stock-bajo {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 999px;
+            color: var(--advertencia);
+            background: var(--advertencia-fondo);
+            font-weight: 700;
+        }
+
+        .stock-normal {
+            font-weight: 700;
+            color: var(--exito);
+        }
+
+        .form-stock {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-stock input {
+            width: 90px;
+            min-height: 36px;
+        }
+
+        .form-stock button {
+            width: auto;
+            min-height: 36px;
+            margin: 0;
+            padding: 7px 12px;
+        }
+
+        .vacio {
+            color: var(--suave);
+            text-align: center;
+            padding: 22px;
+        }
+
+        .pie {
+            color: var(--suave);
+            text-align: center;
+            padding: 24px 10px 36px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 900px) {
+            .resumen {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .formularios {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .resumen {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="cabecera">
+        <div class="contenedor">
+            <h1>Sistema de pedidos del restaurante</h1>
+            <p>
+                Registra clientes, platos y pedidos. Al realizar un pedido,
+                el stock del plato disminuye automáticamente en SQL Server.
+            </p>
+        </div>
+    </header>
+
+    <main class="contenedor">
+        {% with mensajes = get_flashed_messages(with_categories=true) %}
+            {% for categoria, mensaje in mensajes %}
+                <div class="mensaje {{ categoria }}">{{ mensaje }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="resumen">
+            <article class="tarjeta-resumen">
+                <span>Clientes registrados</span>
+                <strong>{{ total_clientes }}</strong>
+            </article>
+
+            <article class="tarjeta-resumen">
+                <span>Platos registrados</span>
+                <strong>{{ total_platos }}</strong>
+            </article>
+
+            <article class="tarjeta-resumen">
+                <span>Pedidos realizados</span>
+                <strong>{{ total_pedidos }}</strong>
+            </article>
+
+            <article class="tarjeta-resumen">
+                <span>Ventas acumuladas</span>
+                <strong>S/ {{ "%.2f"|format(total_ventas) }}</strong>
+            </article>
+
+            <article class="tarjeta-resumen">
+                <span>Movimientos de stock</span>
+                <strong>{{ total_movimientos }}</strong>
+            </article>
+        </section>
+
+        <section class="formularios">
+            <article class="panel">
+                <h2>Nuevo cliente</h2>
+                <p class="descripcion">Agrega una persona que realizará pedidos.</p>
+
+                <form action="{{ url_for('registrar_cliente') }}" method="post">
+                    <label for="cliente_nombre">Nombre completo</label>
+                    <input
+                        id="cliente_nombre"
+                        name="nombre"
+                        type="text"
+                        maxlength="100"
+                        placeholder="Ejemplo: Ana Torres"
+                        required
+                    >
+
+                    <label for="cliente_telefono">Teléfono</label>
+                    <input
+                        id="cliente_telefono"
+                        name="telefono"
+                        type="text"
+                        maxlength="20"
+                        placeholder="Ejemplo: 987654321"
+                    >
+
+                    <button type="submit">Registrar cliente</button>
+                </form>
+            </article>
+
+            <article class="panel">
+                <h2>Nuevo plato</h2>
+                <p class="descripcion">Registra el plato, su precio y su stock inicial.</p>
+
+                <form action="{{ url_for('registrar_plato') }}" method="post">
+                    <label for="plato_nombre">Nombre del plato</label>
+                    <input
+                        id="plato_nombre"
+                        name="nombre"
+                        type="text"
+                        maxlength="100"
+                        placeholder="Ejemplo: Tallarines verdes"
+                        required
+                    >
+
+                    <label for="plato_precio">Precio</label>
+                    <input
+                        id="plato_precio"
+                        name="precio"
+                        type="number"
+                        min="0.01"
+                        step="0.01"
+                        placeholder="0.00"
+                        required
+                    >
+
+                    <label for="plato_stock">Stock inicial</label>
+                    <input
+                        id="plato_stock"
+                        name="stock"
+                        type="number"
+                        min="0"
+                        step="1"
+                        value="0"
+                        required
+                    >
+
+                    <button type="submit">Registrar plato</button>
+                </form>
+            </article>
+
+            <article class="panel">
+                <h2>Nuevo pedido</h2>
+                <p class="descripcion">El trigger de SQL Server descontará el stock.</p>
+
+                <form action="{{ url_for('registrar_pedido') }}" method="post">
+                    <label for="pedido_cliente">Cliente</label>
+                    <select id="pedido_cliente" name="id_cliente" required>
+                        <option value="">Selecciona un cliente</option>
+                        {% for cliente in clientes %}
+                            <option value="{{ cliente.id_cliente }}">
+                                {{ cliente.nombre }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <label for="pedido_plato">Plato</label>
+                    <select id="pedido_plato" name="id_plato" required>
+                        <option value="">Selecciona un plato</option>
+                        {% for plato in platos %}
+                            <option value="{{ plato.id_plato }}">
+                                {{ plato.nombre }} — stock: {{ plato.stock_actual }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <label for="pedido_cantidad">Cantidad</label>
+                    <input
+                        id="pedido_cantidad"
+                        name="cantidad"
+                        type="number"
+                        min="1"
+                        step="1"
+                        value="1"
+                        required
+                    >
+
+                    <button type="submit">Registrar pedido</button>
+                </form>
+            </article>
+        </section>
+
+        <section class="panel seccion-tabla">
+            <h2>Platos e inventario</h2>
+            <p class="descripcion">
+                Puedes revisar el stock disponible y reponer unidades.
+            </p>
+
+            <div class="tabla-contenedor">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Plato</th>
+                            <th>Precio</th>
+                            <th>Stock</th>
+                            <th>Reponer</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for plato in platos %}
+                            <tr>
+                                <td>{{ plato.id_plato }}</td>
+                                <td>{{ plato.nombre }}</td>
+                                <td>S/ {{ "%.2f"|format(plato.precio) }}</td>
+                                <td>
+                                    {% if plato.stock_actual <= 5 %}
+                                        <span class="stock-bajo">
+                                            {{ plato.stock_actual }} unidades
+                                        </span>
+                                    {% else %}
+                                        <span class="stock-normal">
+                                            {{ plato.stock_actual }} unidades
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <form
+                                        class="form-stock"
+                                        action="{{ url_for('aumentar_stock', id_plato=plato.id_plato) }}"
+                                        method="post"
+                                    >
+                                        <input
+                                            name="cantidad_stock"
+                                            type="number"
+                                            min="1"
+                                            step="1"
+                                            value="1"
+                                            aria-label="Cantidad a reponer"
+                                            required
+                                        >
+                                        <button type="submit">Agregar</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td class="vacio" colspan="5">
+                                    Aún no hay platos registrados.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel seccion-tabla">
+            <h2>Clientes</h2>
+            <p class="descripcion">
+                La cantidad de pedidos se obtiene mediante la función escalar de SQL Server.
+            </p>
+
+            <div class="tabla-contenedor">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Teléfono</th>
+                            <th>Cantidad de pedidos</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cliente in clientes %}
+                            <tr>
+                                <td>{{ cliente.id_cliente }}</td>
+                                <td>{{ cliente.nombre }}</td>
+                                <td>{{ cliente.telefono or "No registrado" }}</td>
+                                <td>{{ cliente.cantidad_pedidos }}</td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td class="vacio" colspan="4">
+                                    Aún no hay clientes registrados.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel seccion-tabla">
+            <h2>Últimos pedidos</h2>
+            <p class="descripcion">
+                Esta tabla utiliza la vista que relaciona Pedido, Cliente y Plato.
+            </p>
+
+            <div class="tabla-contenedor">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Cliente</th>
+                            <th>Plato</th>
+                            <th>Cantidad</th>
+                            <th>Precio</th>
+                            <th>Total</th>
+                            <th>Fecha</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pedido in pedidos %}
+                            <tr>
+                                <td>{{ pedido.id_pedido }}</td>
+                                <td>{{ pedido.cliente }}</td>
+                                <td>{{ pedido.plato }}</td>
+                                <td>{{ pedido.cantidad }}</td>
+                                <td>S/ {{ "%.2f"|format(pedido.precio) }}</td>
+                                <td><strong>S/ {{ "%.2f"|format(pedido.total) }}</strong></td>
+                                <td>{{ pedido.fecha_pedido.strftime("%d/%m/%Y %H:%M") }}</td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td class="vacio" colspan="7">
+                                    Aún no hay pedidos registrados.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section class="panel seccion-tabla">
+            <h2>Historial de inventario</h2>
+            <p class="descripcion">
+                Cada pedido registra una salida y cada reposicion registra un ingreso mediante procedimientos y triggers.
+            </p>
+
+            <div class="tabla-contenedor">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Plato</th>
+                            <th>Tipo</th>
+                            <th>Cantidad</th>
+                            <th>Motivo</th>
+                            <th>Usuario BD</th>
+                            <th>Fecha</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for movimiento in movimientos %}
+                            <tr>
+                                <td>{{ movimiento.id_movimiento }}</td>
+                                <td>{{ movimiento.plato }}</td>
+                                <td>{{ movimiento.tipo_movimiento }}</td>
+                                <td>{{ movimiento.cantidad }}</td>
+                                <td>{{ movimiento.motivo }}</td>
+                                <td>{{ movimiento.usuario_bd }}</td>
+                                <td>{{ movimiento.fecha_movimiento.strftime("%d/%m/%Y %H:%M") }}</td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td class="vacio" colspan="7">
+                                    Aun no hay movimientos registrados.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer class="pie">
+        Proyecto académico de Base de Datos — SQL Server, Python Flask y HTML.
+    </footer>
+</body>
+</html>
